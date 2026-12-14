@@ -1,0 +1,295 @@
+[
+    {
+        "id": "tab_extruder_main",
+        "type": "tab",
+        "label": "Cable Factory - Extruder Line 1",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "mqtt_in_line1",
+        "type": "mqtt in",
+        "z": "tab_extruder_main",
+        "name": "Extruder Telemetry",
+        "topic": "factory/extruder/line1",
+        "qos": "2",
+        "datatype": "json",
+        "broker": "hivemq_broker_node",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 150,
+        "y": 240,
+        "wires": [
+            [
+                "func_split_metrics",
+                "func_csv_format"
+            ]
+        ]
+    },
+    {
+        "id": "func_split_metrics",
+        "type": "function",
+        "z": "tab_extruder_main",
+        "name": "Parse & Route Metrics",
+        "func": "let data = msg.payload;\n\nlet mTemp = { payload: data.temp, topic: \"Temperature (°C)\" };\nlet mSpeed = { payload: data.speed, topic: \"Speed (m/min)\" };\nlet mThick = { payload: data.thick, topic: \"Thickness (mm)\" };\n\nlet isAlert = (data.status === \"ALERT\");\nlet mStatus = {\n    payload: isAlert ? \"⚠️ CRITICAL ALERT: CHECK LINE PARAMETERS\" : \"✅ SYSTEM NORMAL - OPTIMAL EXTRUSION\",\n    color: isAlert ? \"#d93025\" : \"#188038\"\n};\n\nlet mChart = { payload: data.temp, topic: \"Extruder Temp (°C)\" };\n\nreturn [mTemp, mSpeed, mThick, mStatus, mChart];",
+        "outputs": 5,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 410,
+        "y": 240,
+        "wires": [
+            [
+                "ui_gauge_temp"
+            ],
+            [
+                "ui_gauge_speed"
+            ],
+            [
+                "ui_gauge_thick"
+            ],
+            [
+                "ui_text_status"
+            ],
+            [
+                "ui_chart_history"
+            ]
+        ]
+    },
+    {
+        "id": "ui_gauge_temp",
+        "type": "ui_gauge",
+        "z": "tab_extruder_main",
+        "name": "Temp Gauge",
+        "group": "ui_grp_gauges",
+        "order": 1,
+        "width": 4,
+        "height": 4,
+        "gtype": "gage",
+        "title": "Extruder Temperature",
+        "label": "°C",
+        "format": "{{value}}",
+        "min": "160",
+        "max": "240",
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "205",
+        "seg2": "215",
+        "x": 690,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "ui_gauge_speed",
+        "type": "ui_gauge",
+        "z": "tab_extruder_main",
+        "name": "Speed Gauge",
+        "group": "ui_grp_gauges",
+        "order": 2,
+        "width": 4,
+        "height": 4,
+        "gtype": "gage",
+        "title": "Line Pulling Speed",
+        "label": "m/min",
+        "format": "{{value}}",
+        "min": "20",
+        "max": "120",
+        "colors": [
+            "#0099ff",
+            "#00b500",
+            "#e6e600"
+        ],
+        "seg1": "50",
+        "seg2": "100",
+        "x": 690,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "ui_gauge_thick",
+        "type": "ui_gauge",
+        "z": "tab_extruder_main",
+        "name": "Thickness Gauge",
+        "group": "ui_grp_gauges",
+        "order": 3,
+        "width": 4,
+        "height": 4,
+        "gtype": "gage",
+        "title": "Insulation Thickness",
+        "label": "mm",
+        "format": "{{value}}",
+        "min": "0.8",
+        "max": "2.5",
+        "colors": [
+            "#ca3838",
+            "#00b500",
+            "#ca3838"
+        ],
+        "seg1": "1.1",
+        "seg2": "2.1",
+        "x": 700,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "ui_text_status",
+        "type": "ui_text",
+        "z": "tab_extruder_main",
+        "group": "ui_grp_status",
+        "order": 1,
+        "width": 12,
+        "height": 2,
+        "name": "Line Status Banner",
+        "label": "PRODUCTION LINE STATUS:",
+        "format": "<font color={{msg.color}} size=4><b>{{msg.payload}}</b></font>",
+        "layout": "row-center",
+        "x": 710,
+        "y": 320,
+        "wires": []
+    },
+    {
+        "id": "ui_chart_history",
+        "type": "ui_chart",
+        "z": "tab_extruder_main",
+        "name": "Thermal Stability Chart",
+        "group": "ui_grp_chart",
+        "order": 1,
+        "width": 12,
+        "height": 5,
+        "label": "Real-Time Thermal Stability Trend (°C)",
+        "chartType": "line",
+        "legend": "false",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "Waiting for ESP32 Telemetry...",
+        "dot": false,
+        "ymin": "155",
+        "ymax": "245",
+        "removeOlder": "5",
+        "removeOlderPoints": "",
+        "removeOlderUnit": "60",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#1f77b4",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "x": 720,
+        "y": 380,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "func_csv_format",
+        "type": "function",
+        "z": "tab_extruder_main",
+        "name": "Format CSV Row",
+        "func": "let d = msg.payload;\nlet now = new Date().toISOString().replace('T', ' ').substring(0, 19);\nmsg.payload = `${now},${d.temp},${d.speed},${d.thick},${d.status}`;\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 400,
+        "y": 460,
+        "wires": [
+            [
+                "file_csv_logger"
+            ]
+        ]
+    },
+    {
+        "id": "file_csv_logger",
+        "type": "file",
+        "z": "tab_extruder_main",
+        "name": "Save to data/extruder_log.csv",
+        "filename": "data/extruder_log.csv",
+        "filenameType": "str",
+        "appendNewline": true,
+        "createDir": true,
+        "overwriteFile": "false",
+        "encoding": "none",
+        "x": 710,
+        "y": 460,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "hivemq_broker_node",
+        "type": "mqtt-broker",
+        "name": "HiveMQ Public",
+        "broker": "broker.hivemq.com",
+        "port": "1883",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true
+    },
+    {
+        "id": "ui_grp_gauges",
+        "type": "ui_group",
+        "name": "Live Sensor Telemetry",
+        "tab": "ui_tab_main",
+        "order": 2,
+        "disp": true,
+        "width": "12",
+        "collapse": false
+    },
+    {
+        "id": "ui_grp_status",
+        "type": "ui_group",
+        "name": "Line Health & Alerts",
+        "tab": "ui_tab_main",
+        "order": 1,
+        "disp": true,
+        "width": "12",
+        "collapse": false
+    },
+    {
+        "id": "ui_grp_chart",
+        "type": "ui_group",
+        "name": "Process Analytics",
+        "tab": "ui_tab_main",
+        "order": 3,
+        "disp": true,
+        "width": "12",
+        "collapse": false
+    },
+    {
+        "id": "ui_tab_main",
+        "type": "ui_tab",
+        "name": "Cable Factory - Extruder Line 1",
+        "icon": "dashboard",
+        "order": 1,
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "d6c32ffaadb31cf3",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-dashboard": "3.6.6"
+        }
+    }
+]

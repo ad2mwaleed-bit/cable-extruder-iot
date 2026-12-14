@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "author": "Adam Waleed",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-esp32-devkit-v1", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-potentiometer", "id": "pot_temp", "top": -110, "left": -140, "attrs": { "label": "Temp" } },
+    { "type": "wokwi-potentiometer", "id": "pot_speed", "top": 10, "left": -140, "attrs": { "label": "Speed" } },
+    { "type": "wokwi-potentiometer", "id": "pot_thick", "top": 130, "left": -140, "attrs": { "label": "Thickness" } },
+    { "type": "wokwi-led", "id": "led_alarm", "top": -40, "left": 180, "attrs": { "color": "red", "label": "Alarm" } },
+    { "type": "wokwi-resistor", "id": "r1", "top": 40, "left": 170, "rotate": 90, "attrs": { "value": "220" } }
+  ],
+  "connections": [
+    [ "esp:TX0", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX0", "$serialMonitor:TX", "", [] ],
+    [ "pot_temp:VCC", "esp:3V3", "red", [ "v0" ] ],
+    [ "pot_temp:GND", "esp:GND.2", "black", [ "v0" ] ],
+    [ "pot_temp:SIG", "esp:D34", "orange", [ "v0" ] ],
+    [ "pot_speed:VCC", "esp:3V3", "red", [ "v0" ] ],
+    [ "pot_speed:GND", "esp:GND.2", "black", [ "v0" ] ],
+    [ "pot_speed:SIG", "esp:D35", "blue", [ "v0" ] ],
+    [ "pot_thick:VCC", "esp:3V3", "red", [ "v0" ] ],
+    [ "pot_thick:GND", "esp:GND.2", "black", [ "v0" ] ],
+    [ "pot_thick:SIG", "esp:D32", "green", [ "v0" ] ],
+    [ "esp:D26", "r1:1", "red", [ "h0" ] ],
+    [ "r1:2", "led_alarm:A", "red", [ "v0" ] ],
+    [ "led_alarm:C", "esp:GND.1", "black", [ "v0" ] ]
+  ],
+  "dependencies": {}
+}

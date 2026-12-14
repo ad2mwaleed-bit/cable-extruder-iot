@@ -1,0 +1,19 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Node / Node-RED / n8n local files
+node_modules/
+.node-red/
+.n8n/
+*.backup
+.env
+
+# Excel temp/lock files
+~$*.xlsx
+
+# Wokwi / PlatformIO build output
+.pio/
+build/

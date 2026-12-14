@@ -1,0 +1,162 @@
+{
+  "name": "Cable Factory AI Quality Report",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "8b7dac5d-30dd-4f9c-bea5-e2f7da21a051",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        448,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "fileSelector": "C:\\Users\\YOUR_USERNAME\\.n8n-files\\extruder_log.csv",
+        "options": {}
+      },
+      "id": "44c85b64-1727-43f9-9d1d-b47b2f110465",
+      "name": "Read Extruder Log",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        672,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "701e92d2-93f3-4799-9064-6e7a71081123",
+      "name": "Extract CSV Data",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        896,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=أنت مهندس جودة في مصنع كابلات. حلل بيانات الوردية المرفقة لخط بثق الكابلات (Extruder Line 1):\n{{ JSON.stringify($json) }}\n\nاكتب تقريراً هندسياً مختصراً بالعربية يوضح:\n1. ملخص الأداء العام (متوسط الحرارة، السرعة، والسُمك).\n2. تحليل إنذارات الجودة (ALERT) وأسبابها.\n3. توصية فنية لضبط الماكينة في الوردية القادمة."
+      },
+      "id": "5b42c5f9-692e-4bf2-ae9e-6948de87c56e",
+      "name": "AI Quality Analyst",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [
+        1136,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        1136,
+        128
+      ],
+      "id": "601926b5-46ea-4c5d-b2f5-3a16b3d33f82",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "JXsjlHJ1bmv4na9k",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "shift_data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1280,
+        208
+      ],
+      "id": "e8f07491-2d3b-444f-8ead-f0281ad80ca0",
+      "name": "Aggregate"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read Extruder Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Extruder Log": {
+      "main": [
+        [
+          {
+            "node": "Extract CSV Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract CSV Data": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Quality Analyst",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "AI Quality Analyst",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f48dcece-8023-40e8-9325-dabf45b18253",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "eaa522ca8c68702ca8eceee61f72ec1ca65756a403a73076e165428bfa7ad672"
+  },
+  "nodeGroups": [],
+  "id": "xOgJED8MQ5xrg5tM",
+  "tags": []
+}
