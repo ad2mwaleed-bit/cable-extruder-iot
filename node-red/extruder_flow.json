@@ -201,7 +201,7 @@
         "type": "function",
         "z": "tab_extruder_main",
         "name": "Format CSV Row",
-        "func": "let d = msg.payload;\nlet now = new Date().toISOString().replace('T', ' ').substring(0, 19);\nmsg.payload = `${now},${d.temp},${d.speed},${d.thick},${d.status}`;\nreturn msg;",
+        "func": "let d = msg.payload;\n// Local time (toISOString() would log UTC)\nconst n = new Date();\nconst p = x => String(x).padStart(2, '0');\nlet now = `${n.getFullYear()}-${p(n.getMonth() + 1)}-${p(n.getDate())} ${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`;\nmsg.payload = `${now},${d.temp},${d.speed},${d.thick},${d.status}`;\nreturn msg;",
         "outputs": 1,
         "noerr": 0,
         "initialize": "",
